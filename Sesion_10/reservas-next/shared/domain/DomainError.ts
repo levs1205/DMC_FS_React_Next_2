@@ -1,4 +1,4 @@
-export type DomainErrorCode = "VALIDATION" | "NOT_FOUND" | "CONFLICT";
+export type DomainErrorCode = "VALIDATION" | "NOT_FOUND" | "CONFLICT" | "UNAUTHORIZED";
 
 /** Error de reglas de negocio. No conoce HTTP: la capa api traduce el código a un status. */
 export class DomainError extends Error {

@@ -5,7 +5,6 @@
  * reservas pasadas, en curso y futuras.
  */
 import "dotenv/config";
-import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
   PrismaClient,
@@ -16,18 +15,17 @@ import {
   type User,
 } from "../generated/prisma/client";
 import { DEMO_USER } from "../shared/infrastructure/auth/currentUser";
+import { ScryptPasswordHasher } from "../features/auth/infrastructure/security/ScryptPasswordHasher";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-/** Contraseña de prueba para todos los usuarios (aún no hay login). */
+/** Contraseña de prueba para todos los usuarios (POST /api/auth/login). */
 const SEED_PASSWORD = "Hotel123!";
 
-function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString("hex");
-  return `scrypt$${salt}$${scryptSync(password, salt, 64).toString("hex")}`;
-}
+// El mismo hasher que usa el login: un único lugar define el formato del hash.
+const passwordHasher = new ScryptPasswordHasher();
 
 /** Fecha @db.Date a `offset` días de hoy. */
 function day(offset: number): Date {
@@ -45,7 +43,9 @@ async function createUsers() {
 
   const [demo, maria] = await Promise.all(
     users.map((user) =>
-      prisma.user.create({ data: { ...user, passwordHash: hashPassword(SEED_PASSWORD) } }),
+      passwordHasher
+        .hash(SEED_PASSWORD)
+        .then((passwordHash) => prisma.user.create({ data: { ...user, passwordHash } })),
     ),
   );
   return { demo, maria };
@@ -142,6 +142,7 @@ function createPayment({ bookingId, amount, method, status, key, providerRef }: 
 async function main() {
   // Borra en orden inverso a las claves foráneas.
   await prisma.$transaction([
+    prisma.refreshToken.deleteMany(),
     prisma.review.deleteMany(),
     prisma.payment.deleteMany(),
     prisma.booking.deleteMany(),

@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { AvailabilityMapper } from "@/features/availability/infrastructure/persistence/AvailabilityMapper";
 import type { Reservation } from "../../domain/entities/Reservation";
 import type { ReservationRepository } from "../../domain/repositories/ReservationRepository";
@@ -6,26 +6,45 @@ import { ReservationMapper } from "./ReservationMapper";
 
 const withRoomName = { room: { select: { name: true } } } as const;
 
+// Con Serializable, PostgreSQL puede abortar una transacción por conflicto con otra
+// (SQLSTATE 40001 → Prisma P2034). Es un fallo esperado: se reintenta.
+const MAX_SERIALIZATION_ATTEMPTS = 3;
+
+function isSerializationFailure(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
+}
+
 export class PrismaReservationRepository implements ReservationRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * Comprueba y guarda en una transacción Serializable: si dos reservas simultáneas de la
+   * misma habitación leen "libre" y ambas insertan, PostgreSQL aborta una de ellas (P2034).
+   * Esa se reintenta y, al releer, ya ve la reserva ganadora y devuelve false.
+   */
   async createIfRoomAvailable(reservation: Reservation): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
-      // Bloquea la fila de la habitación hasta el fin de la transacción: dos reservas
-      // simultáneas de la misma habitación se procesan una detrás de otra.
-      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${reservation.roomId} FOR UPDATE`;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.prisma.$transaction(
+          async (tx) => {
+            const overlapping = await tx.booking.count({
+              where: {
+                roomId: reservation.roomId,
+                ...AvailabilityMapper.overlappingBookings(reservation.range),
+              },
+            });
+            if (overlapping > 0) return false;
 
-      const overlapping = await tx.booking.count({
-        where: {
-          roomId: reservation.roomId,
-          ...AvailabilityMapper.overlappingBookings(reservation.range),
-        },
-      });
-      if (overlapping > 0) return false;
-
-      await tx.booking.create({ data: ReservationMapper.toCreateData(reservation) });
-      return true;
-    });
+            await tx.booking.create({ data: ReservationMapper.toCreateData(reservation) });
+            return true;
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      } catch (error) {
+        if (attempt < MAX_SERIALIZATION_ATTEMPTS && isSerializationFailure(error)) continue;
+        throw error;
+      }
+    }
   }
 
   async updateStatus(reservation: Reservation): Promise<void> {

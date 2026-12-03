@@ -53,18 +53,34 @@ enum PaymentMethod {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String    @map("password_hash")
-  fullName     String    @map("full_name")
-  phone        String?
-  role         Role      @default(GUEST)
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  bookings     Booking[]
-  reviews      Review[]
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  fullName      String         @map("full_name")
+  phone         String?
+  role          Role           @default(GUEST)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  bookings      Booking[]
+  reviews       Review[]
+  refreshTokens RefreshToken[]
 
   @@map("users")
+}
+
+// Sesiones activas: un registro por login. Su id viaja en el access token (claim sid).
+// Solo se guarda el hash SHA-256 del refresh token (nunca el token); el refresh lo rota.
+// Sin revocación: al hacer logout se elimina el registro e invalida ambos tokens.
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }
 
 model Room {
