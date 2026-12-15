@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // La creación de reservas ahora vive en la intranet (requiere sesión).
+  async redirects() {
+    return [{ source: "/reservas", destination: "/intranet/reservas", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

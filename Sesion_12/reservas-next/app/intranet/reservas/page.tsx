@@ -1,11 +1,13 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { PortalGuard } from "@/features/auth/ui/PortalGuard";
 import { ReservationFlow } from "@/features/reservations/ui/ReservationFlow";
 
 export const metadata: Metadata = {
   title: "Reserva tu habitación",
 };
 
-export default function Reservas() {
+export default function NuevaReserva() {
   return (
     <>
       <header className="pagina__encabezado">
@@ -16,7 +18,11 @@ export default function Reservas() {
         </p>
       </header>
 
-      <ReservationFlow />
+      <Suspense fallback={<p className="mensaje">Cargando…</p>}>
+        <PortalGuard portal="intranet">
+          <ReservationFlow />
+        </PortalGuard>
+      </Suspense>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import Joi from "joi";
 import type { LoginInput } from "../../application/dto/AuthDTO";
+import { PORTALS } from "../../domain/value-objects/Portal";
 
 export const loginSchema = Joi.object<LoginInput>({
   email: Joi.string()
@@ -24,4 +25,9 @@ export const loginSchema = Joi.object<LoginInput>({
     "string.base": "{#label} debe ser un texto",
     "string.max": "{#label} no puede superar los {#limit} caracteres",
   }),
+  // Opcional: sin portal (clientes de API) entra cualquier rol, como hasta ahora.
+  portal: Joi.string()
+    .valid(...PORTALS)
+    .label("El portal")
+    .messages({ "any.only": "{#label} debe ser uno de: {#valids}" }),
 });

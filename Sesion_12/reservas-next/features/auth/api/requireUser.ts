@@ -2,9 +2,7 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import type { AuthenticateUser } from "../application/use-cases/AuthenticateUser";
 import type { AuthenticatedUser } from "../application/dto/AuthDTO";
-
-/** Cookie en la que el front guarda el access token (httpOnly, Secure, SameSite). */
-export const ACCESS_TOKEN_COOKIE = "access_token";
+import { ACCESS_TOKEN_COOKIE } from "./sessionCookies";
 
 /** Devuelve el usuario autenticado o lanza UNAUTHORIZED (401). */
 export type RequireUser = () => Promise<AuthenticatedUser>;

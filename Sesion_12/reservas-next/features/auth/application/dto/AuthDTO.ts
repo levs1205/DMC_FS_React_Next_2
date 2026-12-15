@@ -1,9 +1,12 @@
 import type { AuthUser } from "../../domain/entities/AuthUser";
 import type { UserRole } from "../../domain/value-objects/UserRole";
+import type { Portal } from "../../domain/value-objects/Portal";
 
 export interface LoginInput {
   email: string;
   password: string;
+  /** Portal desde el que se inicia sesión. Si se indica, solo entran los roles de ese portal. */
+  portal?: Portal;
 }
 
 export interface RefreshTokenInput {

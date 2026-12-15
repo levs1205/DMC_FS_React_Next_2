@@ -1,6 +1,5 @@
 import type { NextRequest } from "next/server";
 import { validate } from "@/shared/api/validation/validate";
-import { getCurrentUser } from "@/shared/infrastructure/auth/currentUser";
 import type { RequireUser } from "@/features/auth/api/requireUser";
 import { createReservationSchema } from "./validators/CreateReservationValidator";
 import type { CreateReservation } from "../application/use-cases/CreateReservation";
@@ -15,14 +14,15 @@ export interface ReservationUseCases {
   cancel: CancelReservation;
 }
 
+/** Endpoints del huésped: siempre trabajan sobre las reservas del usuario autenticado. */
 export class ReservationsController {
   constructor(
     private readonly useCases: ReservationUseCases,
-    private readonly requireUser: RequireUser,
+    private readonly requireGuest: RequireUser,
   ) {}
 
   async create(request: NextRequest): Promise<Response> {
-    const user = await this.requireUser();
+    const user = await this.requireGuest();
     const body = await request.json().catch(() => ({}));
     const input = validate(createReservationSchema, body);
     const reservation = await this.useCases.create.execute(user.id, input);
@@ -30,17 +30,17 @@ export class ReservationsController {
   }
 
   async list(): Promise<Response> {
-    const user = await this.requireUser();
+    const user = await this.requireGuest();
     return Response.json(await this.useCases.list.execute(user.id));
   }
 
-  // Pendiente: migrar findByCode y cancel a requireUser (aún usan el usuario demo).
-
   async findByCode(code: string): Promise<Response> {
-    return Response.json(await this.useCases.get.execute(getCurrentUser().id, code));
+    const user = await this.requireGuest();
+    return Response.json(await this.useCases.get.execute(user.id, code));
   }
 
   async cancel(code: string): Promise<Response> {
-    return Response.json(await this.useCases.cancel.execute(getCurrentUser().id, code));
+    const user = await this.requireGuest();
+    return Response.json(await this.useCases.cancel.execute(user.id, code));
   }
 }

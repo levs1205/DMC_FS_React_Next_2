@@ -380,3 +380,315 @@ code {
   font-size: 13px;
   color: var(--text);
 }
+
+/* ── Botones: variantes ─────────────────────────────────── */
+a.boton {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.boton--chico {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.boton--peligro {
+  background: #c62828;
+  color: #fff;
+}
+
+.boton--peligro:hover:not(:disabled) {
+  background: #a31f1f;
+}
+
+/* ── Inicio ─────────────────────────────────────────────── */
+.inicio {
+  max-width: 720px;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.inicio__lema {
+  font-size: 20px;
+}
+
+.inicio__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 32px 0 48px;
+}
+
+.inicio__pie {
+  font-size: 15px;
+}
+
+.inicio__pie a,
+.login__volver {
+  color: var(--accent);
+}
+
+/* ── Login ──────────────────────────────────────────────── */
+.login {
+  max-width: 420px;
+  margin: 24px auto;
+}
+
+.formulario {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--social-bg);
+}
+
+.formulario .mensaje {
+  margin-bottom: 0;
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ── Menú de los portales ───────────────────────────────── */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: -16px 0 32px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.menu__titulo {
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.menu__enlaces {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__enlace {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.menu__enlace:hover,
+.menu__enlace[aria-current='page'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.menu__usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  min-height: 34px;
+}
+
+.menu__nombre {
+  font-size: 15px;
+  color: var(--text-h);
+}
+
+/* ── Accesos de la intranet ─────────────────────────────── */
+.accesos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.acceso {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.acceso:hover {
+  border-color: var(--accent);
+}
+
+.acceso__titulo {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* ── Backoffice: filtros ────────────────────────────────── */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 28px 0 32px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--social-bg);
+}
+
+.filtros__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+/* ── Backoffice: tabla ──────────────────────────────────── */
+.tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.tabla th,
+.tabla td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tabla th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+  background: var(--social-bg);
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla .tabla__numero {
+  text-align: right;
+}
+
+.tabla__principal,
+.tabla__secundario {
+  display: block;
+}
+
+.tabla__principal {
+  color: var(--text-h);
+}
+
+.tabla__secundario {
+  font-size: 13px;
+}
+
+.estado {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.estado::first-letter {
+  text-transform: uppercase;
+}
+
+.estado--pending {
+  background: rgba(237, 108, 2, 0.12);
+  color: #b45309;
+}
+
+.estado--confirmed {
+  background: rgba(46, 125, 50, 0.12);
+  color: #2e7d32;
+}
+
+.estado--completed {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.estado--cancelled {
+  background: rgba(198, 40, 40, 0.12);
+  color: #c62828;
+}
+
+.paginacion {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+/* ── Diálogo de confirmación ────────────────────────────── */
+.dialogo {
+  max-width: min(480px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dialogo__titulo {
+  margin-bottom: 12px;
+}
+
+.dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Visible solo para lectores de pantalla. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .menu__usuario {
+    margin-left: 0;
+  }
+}

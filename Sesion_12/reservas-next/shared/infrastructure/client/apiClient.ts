@@ -22,12 +22,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-type QueryParams = Record<string, string | number>;
+type QueryParams = Record<string, string | number | undefined>;
 
+/** Los filtros vacíos (undefined o "") no se envían. */
 function withQuery(url: string, params?: QueryParams): string {
-  if (!params) return url;
-  const entries = Object.entries(params).map(([key, value]) => [key, String(value)]);
-  return `${url}?${new URLSearchParams(entries)}`;
+  const entries = Object.entries(params ?? {})
+    .filter(([, value]) => value !== undefined && value !== "")
+    .map(([key, value]) => [key, String(value)]);
+  return entries.length > 0 ? `${url}?${new URLSearchParams(entries)}` : url;
 }
 
 export const apiClient = {

@@ -2,9 +2,19 @@ import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { AvailabilityMapper } from "@/features/availability/infrastructure/persistence/AvailabilityMapper";
 import type { Reservation } from "../../domain/entities/Reservation";
 import type { ReservationRepository } from "../../domain/repositories/ReservationRepository";
+import type {
+  Pagination,
+  ReservationSearchCriteria,
+  ReservationSearchRepository,
+  ReservationSearchResult,
+} from "../../domain/repositories/ReservationSearchRepository";
 import { ReservationMapper } from "./ReservationMapper";
 
 const withRoomName = { room: { select: { name: true } } } as const;
+const withRoomAndGuest = {
+  ...withRoomName,
+  user: { select: { fullName: true, email: true } },
+} as const;
 
 // Con Serializable, PostgreSQL puede abortar una transacción por conflicto con otra
 // (SQLSTATE 40001 → Prisma P2034). Es un fallo esperado: se reintenta.
@@ -14,7 +24,7 @@ function isSerializationFailure(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
 }
 
-export class PrismaReservationRepository implements ReservationRepository {
+export class PrismaReservationRepository implements ReservationRepository, ReservationSearchRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
@@ -69,5 +79,40 @@ export class PrismaReservationRepository implements ReservationRepository {
       include: withRoomName,
     });
     return booking ? ReservationMapper.toDomain(booking) : null;
+  }
+
+  async findByCode(code: string): Promise<Reservation | null> {
+    const booking = await this.prisma.booking.findUnique({
+      where: { code },
+      include: withRoomName,
+    });
+    return booking ? ReservationMapper.toDomain(booking) : null;
+  }
+
+  async search(
+    criteria: ReservationSearchCriteria,
+    { page, pageSize }: Pagination,
+  ): Promise<ReservationSearchResult> {
+    const where = ReservationMapper.toSearchWhere(criteria);
+
+    // Conteo y página en la misma transacción: el total corresponde a los mismos datos.
+    const [total, bookings] = await this.prisma.$transaction([
+      this.prisma.booking.count({ where }),
+      this.prisma.booking.findMany({
+        where,
+        include: withRoomAndGuest,
+        orderBy: [{ checkIn: "desc" }, { createdAt: "desc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    return {
+      total,
+      items: bookings.map((booking) => ({
+        reservation: ReservationMapper.toDomain(booking),
+        guest: booking.user,
+      })),
+    };
   }
 }
