@@ -1,0 +1,41 @@
+{
+  // Configuraciones de depuración para Next.js
+  // Docs: node_modules/next/dist/docs/01-app/02-guides/debugging.md
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Depura código de servidor: Server Components, Server Actions, route handlers, Prisma...
+      "name": "Next.js: depurar lado servidor",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -- --inspect",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      // Depura código de cliente ("use client"). Requiere que el servidor ya esté corriendo.
+      "name": "Next.js: debug client-side",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      // Servidor + navegador a la vez (abre Edge automáticamente cuando Next está listo)
+      "name": "Next.js: debug full stack",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/next/dist/bin/next",
+      "args": ["dev"],
+      "runtimeArgs": ["--inspect"],
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "action": "debugWithChrome",
+        "killOnServerStop": true,
+        "pattern": "- Local:.+(https?://.+)",
+        "uriFormat": "%s",
+        "webRoot": "${workspaceFolder}"
+      }
+    }
+  ]
+}
