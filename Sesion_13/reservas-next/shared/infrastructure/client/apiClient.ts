@@ -34,7 +34,7 @@ function withQuery(url: string, params?: QueryParams): string {
 
 export const apiClient = {
   get: <T>(url: string, params?: QueryParams) => request<T>(withQuery(url, params)),
-  post: <T>(url: string, body: unknown) =>
-    request<T>(url, { method: "POST", body: JSON.stringify(body) }),
+  post: <T>(url: string, body: unknown, headers?: Record<string, string>) =>
+    request<T>(url, { method: "POST", body: JSON.stringify(body), headers }),
   delete: <T>(url: string) => request<T>(url, { method: "DELETE" }),
 };

@@ -12,7 +12,8 @@ import { ReservationsController } from "../api/reservations.controller";
 import { BackofficeReservationsController } from "../api/backofficeReservations.controller";
 
 // Una sola implementación cubre ambos puertos (ReservationRepository y ReservationSearchRepository).
-const reservationRepository = new PrismaReservationRepository(prisma);
+// Se exporta porque los pagos confirman o cancelan la reserva.
+export const reservationRepository = new PrismaReservationRepository(prisma);
 
 export const reservationsController = new ReservationsController(
   {

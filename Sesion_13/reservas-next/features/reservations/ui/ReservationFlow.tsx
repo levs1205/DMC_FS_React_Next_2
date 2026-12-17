@@ -3,6 +3,7 @@
 import { SearchForm } from "@/features/availability/ui/SearchForm";
 import { RoomList } from "@/features/availability/ui/RoomList";
 import { formatDate, formatMoney } from "@/shared/ui/format";
+import { PayButton } from "@/features/payments/ui/PayButton";
 import type { ReservationStatus } from "../domain/value-objects/ReservationStatus";
 import { useReservationFlow } from "./useReservationFlow";
 
@@ -33,6 +34,11 @@ export function ReservationFlow() {
           {confirmation.roomName}, del {formatDate(confirmation.startDate)} al{" "}
           {formatDate(confirmation.endDate)} · Total {formatMoney(confirmation.totalAmount)}
         </p>
+      )}
+
+      {/* key: cada reserva tiene su propio intento de pago (su propia Idempotency-Key). */}
+      {confirmation?.status === "PENDING" && (
+        <PayButton key={confirmation.code} reservationCode={confirmation.code} />
       )}
 
       {result && <RoomList result={result} selectedRoomId={selectedRoomId} onSelect={selectRoom} />}
